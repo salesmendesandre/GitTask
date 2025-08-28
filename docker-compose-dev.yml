@@ -1,0 +1,33 @@
+services:
+
+  apache:
+    build: .
+    container_name: moodle_apache
+    depends_on:
+    - db
+    ports:
+    - 8080:80
+    volumes:
+    - ./moodle:/var/www/html
+    - ./moodle_data:/var/www/moodledata
+    - ./gittask:/var/www/html/mod/gittask/
+    environment:
+    - MOODLE_DBTYPE=mysqli
+    - MOODLE_DBHOST=db
+    - MOODLE_DBNAME=moodle
+    - MOODLE_DBUSER=moodleuser
+    - MOODLE_DBPASS=moodlepassword
+    tty: true
+
+  db:
+    image: mysql:8.0
+    container_name: moodle_db
+    restart: always
+    platform: linux/amd64
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: moodle
+      MYSQL_USER: moodleuser
+      MYSQL_PASSWORD: moodlepassword
+    volumes:
+    - ./mysql_data:/var/lib/mysql
