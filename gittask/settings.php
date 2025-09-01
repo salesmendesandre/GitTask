@@ -1,35 +1,32 @@
 <?php
-// This file is part of Moodle - https://moodle.org/
-//
-// Moodle is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// Moodle is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
-
-/**
- * Plugin administration pages are defined here.
- *
- * @package     mod_gittask
- * @category    admin
- * @copyright   2025 André Filipe Sales Mendes <salesmendesandre@gmail.com>
- * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- */
-
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
-    $settings = new admin_settingpage('mod_gittask_settings', new lang_string('pluginname', 'mod_gittask'));
+    $settings->add(new admin_setting_heading(
+        'mod_gittask/githubapp',
+        get_string('settings_githubapp_title', 'mod_gittask'),
+        get_string('settings_githubapp_desc', 'mod_gittask')
+    ));
 
-    // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedIf
-    if ($ADMIN->fulltree) {
-        // TO-DO: Define actual plugin settings page and add it to the tree - {@link https://docs.moodle.org/dev/Admin_settings}.
-    }
+    $settings->add(new admin_setting_configtext(
+        'mod_gittask/githubapp_id',
+        get_string('githubapp_id', 'mod_gittask'),
+        get_string('githubapp_id_desc', 'mod_gittask'),
+        '', PARAM_INT
+    ));
+
+    $settings->add(new admin_setting_configtext(
+        'mod_gittask/githubapp_slug',
+        get_string('githubapp_slug', 'mod_gittask'),
+        get_string('githubapp_slug_desc', 'mod_gittask'),
+        '', PARAM_ALPHANUMEXT
+    ));
+
+    // Guardaremos el PEM completo en la config (simple para dev). En prod, mejor fichero en moodledata.
+    $settings->add(new admin_setting_configtextarea(
+        'mod_gittask/githubapp_privatekey',
+        get_string('githubapp_privatekey', 'mod_gittask'),
+        get_string('githubapp_privatekey_desc', 'mod_gittask'),
+        ''
+    ));
 }

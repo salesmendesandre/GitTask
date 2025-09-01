@@ -30,7 +30,7 @@ $id = required_param('id', PARAM_INT);
 
 $cm = get_coursemodule_from_id('gittask', $id, 0, false, MUST_EXIST);
 $course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
-$moduleinstance = $DB->get_record('mdl_gittask', ['id' => $cm->instance], '*', MUST_EXIST);
+$moduleinstance = $DB->get_record('gittask', ['id' => $cm->instance], '*', MUST_EXIST);
 
 require_login($course, true, $cm);
 
