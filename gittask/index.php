@@ -52,7 +52,7 @@ echo $OUTPUT->heading($modulenameplural);
 $gittasks = get_all_instances_in_course('gittask', $course);
 
 if (empty($gittasks)) {
-    notice(get_string('no$gittaskinstances', 'mod_gittask'), new moodle_url('/course/view.php', ['id' => $course->id]));
+    notice(get_string('nogittaskinstances', 'mod_gittask'), new moodle_url('/course/view.php', ['id' => $course->id]));
 }
 
 $table = new html_table();
