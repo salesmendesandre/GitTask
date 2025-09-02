@@ -69,7 +69,7 @@ function githubapp_get_install_token(int $appid, string $pem, int $installationI
     ];
     $resp = $curl->post("https://api.github.com/app/installations/{$installationId}/access_tokens", [], $options);
     $data = json_decode($resp, true);
-    if (empty($data['token'])) {
+    if (!is_array($data) || empty($data['token'])) {
         throw new moodle_exception('cannotcreatetoken', 'mod_gittask');
     }
     return $data['token'];
@@ -105,11 +105,12 @@ $tempdir = make_temp_directory('gittask');
 $tempfile = tempnam($tempdir, 'repo');
 
 // Download the archive directly to disk to avoid storing it in memory.
-if ($curl->download($zipurl, $tempfile, $options) !== true) {
+$result = $curl->download($zipurl, $tempfile, $options);
+if ($result !== true) {
     throw new moodle_exception('cannotdownloadrepo', 'mod_gittask');
 }
 $info = $curl->get_info();
-if (($info['http_code'] ?? 0) !== 200) {
+if (!is_array($info) || (int)($info['http_code'] ?? 0) !== 200) {
     @unlink($tempfile);
     throw new moodle_exception('cannotdownloadrepo', 'mod_gittask');
 }
