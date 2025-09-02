@@ -117,6 +117,13 @@ foreach ($subs as $s) {
     $submittedon  = !empty($s->timesubmitted) ? userdate($s->timesubmitted) : '-';
     $lastmodified = !empty($s->timemodified)  ? userdate($s->timemodified) : '-';
 
+    $downloadurl = new moodle_url('/mod/gittask/download.php', [
+        'id' => $cmid,
+        'sid' => $s->id,
+        'sesskey' => sesskey(),
+    ]);
+    $downloadbtn = $OUTPUT->single_button($downloadurl, get_string('downloadzip', 'mod_gittask'), 'get');
+
     $deleteurl = new moodle_url('/mod/gittask/manage.php', [
         'id' => $cmid,
         'action' => 'delete',
@@ -125,13 +132,15 @@ foreach ($subs as $s) {
     ]);
     $deletebtn = $OUTPUT->single_button($deleteurl, get_string('delete'), 'get');
 
+    $actions = html_writer::div($downloadbtn . $deletebtn);
+
     $row = new html_table_row([
         new html_table_cell($fullname),
         new html_table_cell($repolabel),
         new html_table_cell($status),
         new html_table_cell($submittedon),
         new html_table_cell($lastmodified),
-        new html_table_cell($deletebtn),
+        new html_table_cell($actions),
     ]);
 
     $table->data[] = $row;

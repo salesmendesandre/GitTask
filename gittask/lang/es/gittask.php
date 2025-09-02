@@ -66,4 +66,6 @@ $string['draft'] = 'Borrador';
 $string['confirmdeletesubmission'] = '¿Seguro que quieres borrar la entrega de {$a}? Esta acción no se puede deshacer.';
 $string['submissiondeleted'] = 'La entrega ha sido borrada.';
 $string['submitalreadyfinal'] = 'Tu entrega ya ha sido enviada.';
+$string['downloadzip'] = 'Descargar ZIP';
+$string['cannotdownloadrepo'] = 'No se pudo descargar el repositorio.';
 $string['eventcoursemoduleviewed'] = 'Git Task vista';

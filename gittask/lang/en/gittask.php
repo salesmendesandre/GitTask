@@ -66,4 +66,6 @@ $string['draft'] = 'Draft';
 $string['confirmdeletesubmission'] = 'Are you sure you want to delete the submission of {$a}? This action cannot be undone.';
 $string['submissiondeleted'] = 'The submission has been deleted.';
 $string['submitalreadyfinal'] = 'Your submission has already been sent.';
+$string['downloadzip'] = 'Download ZIP';
+$string['cannotdownloadrepo'] = 'Could not download repository.';
 $string['eventcoursemoduleviewed'] = 'Git Task viewed';
