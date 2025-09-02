@@ -15,6 +15,9 @@ $context = context_module::instance($cm->id);
 require_login($course, false, $cm);
 require_capability('mod/gittask:grade', $context);
 
+// Close the session early to avoid blocking other requests while streaming.
+\core\session\manager::write_close();
+
 $sub = $DB->get_record('gittask_solution', ['id' => $sid], '*', MUST_EXIST);
 if ((int)$sub->gittaskid !== (int)$cm->instance) {
     throw new moodle_exception('invalidrecord', 'error');
@@ -97,15 +100,20 @@ $options = [
     ],
     'CURLOPT_FOLLOWLOCATION' => true,
 ];
-$zipdata = $curl->get($zipurl, [], $options);
+
+$tempdir = make_temp_directory('gittask');
+$tempfile = tempnam($tempdir, 'repo');
+
+// Download the archive directly to disk to avoid storing it in memory.
+if ($curl->download($zipurl, $tempfile, $options) !== true) {
+    throw new moodle_exception('cannotdownloadrepo', 'mod_gittask');
+}
 $info = $curl->get_info();
 if (($info['http_code'] ?? 0) !== 200) {
+    @unlink($tempfile);
     throw new moodle_exception('cannotdownloadrepo', 'mod_gittask');
 }
 
+// Stream the downloaded file to the browser and clean up.
 $filename = $owner . '-' . $reponame . '.zip';
-header('Content-Type: application/zip');
-header('Content-Disposition: attachment; filename="' . $filename . '"');
-header('Content-Length: ' . strlen($zipdata));
-echo $zipdata;
-exit;
+send_temp_file($tempfile, $filename);
