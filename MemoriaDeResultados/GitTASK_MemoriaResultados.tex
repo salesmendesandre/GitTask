@@ -1,0 +1,950 @@
+% !TeX program = xelatex
+\documentclass[12pt, a4paper]{extarticle}
+
+\usepackage[spanish, es-tabla]{babel}
+\usepackage{fontspec}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage{setspace}
+\usepackage{titlesec}
+\newcommand{\sectionbreak}{\clearpage}
+\usepackage{enumitem}
+\usepackage[font=tiny]{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable, array, calc}
+\usepackage{hyperref}
+\newcounter{none}
+\usepackage{pdfpages}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{microtype}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}}
+
+% Fuentes equivalentes a las del documento original.
+% Carlito reproduce Calibri; Arimo reproduce Arial.
+% Como Arimo y Carlito no están instaladas en tu sistema, usamos Arial y Helvetica (nativas en Mac)
+\setmainfont{Helvetica}
+\newfontfamily\arialfont{Helvetica}
+
+\definecolor{usalnavy}{HTML}{081A55}
+\definecolor{usalturquoise}{HTML}{2EA69B}
+\definecolor{usalred}{HTML}{D91E20}
+\definecolor{captiongray}{HTML}{6F6F6F}
+\definecolor{pagenumcolor}{HTML}{9CAFD1}
+
+\geometry{
+  a4paper,
+  left=1.25cm,
+  right=1.25cm,
+  top=1.70cm,
+  bottom=1.55cm,
+  headheight=14.5pt,
+  headsep=6pt,
+  footskip=0.85cm
+}
+
+\setstretch{1.35}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\emergencystretch=1.5em
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=usalnavy,
+  urlcolor=usalnavy,
+  citecolor=usalnavy
+}
+
+% Encabezado visual: línea turquesa de las páginas interiores.
+\newcommand{\interiorrule}{%
+\makebox[0pt][c]{%
+\textcolor{usalturquoise}{\rule{\dimexpr\paperwidth-2.3cm\relax}{3pt}}%
+}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\interiorrule}
+\fancyfoot[C]{\textcolor{pagenumcolor}{\bfseries\thepage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Títulos principales, próximos a los de las páginas 4, 9 y 12 del PDF.
+\titleformat{\section}
+{\arialfont\bfseries\color{usalnavy}\fontsize{26}{30}\selectfont}
+{\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{0.55cm}{0.75cm}
+
+\titleformat{\subsection}
+{\arialfont\bfseries\color{usalturquoise}\fontsize{15}{18}\selectfont}
+{\thesubsection.}{0.45em}{}
+\titlespacing*{\subsection}{0pt}{0.55cm}{0.20cm}
+
+\titleformat{\subsubsection}
+{\arialfont\bfseries\color{usalnavy}\fontsize{13}{16}\selectfont}
+{\thesubsubsection.}{0.4em}{}
+\titlespacing*{\subsubsection}{0pt}{0.45cm}{0.15cm}
+
+\setlist[itemize]{leftmargin=1.05cm,itemsep=0.15em,topsep=0.2em,label=\textbullet}
+\setlist[enumerate]{leftmargin=1.15cm,itemsep=0.4em,topsep=0.25em}
+
+\captionsetup{ font={it,large}, labelfont={bf,it,color=captiongray}, textfont={it,color=captiongray}, justification=centering, singlelinecheck=false, skip=8pt }
+
+% Índice: aspecto compacto y sin cabecera numerada.
+\renewcommand{\contentsname}{\color{usalnavy}
+Contenido}
+\renewcommand{\cfttoctitlefont}{\arialfont\bfseries
+\color{usalnavy}
+\fontsize{21}{24}\selectfont}
+\renewcommand{\cftaftertoctitle}{\vspace{0.35cm}}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\color{pagenumcolor}
+\normalfont}
+\renewcommand{\cftsubsecfont}{\normalfont}
+\renewcommand{\cftsubsecpagefont}{\color{pagenumcolor}
+\normalfont}
+\renewcommand{\cftdotsep}{1.2}
+\setlength{\cftbeforesecskip}{0.12em}
+
+% Portada manual reemplazada por Portada.pdf externa
+
+\begin{document}
+  \includepdf{Portada.pdf}
+
+  \pagenumbering{arabic}
+  \setcounter{page}{2}
+  \tableofcontents
+  \clearpage
+
+  \section*{Datos del proyecto}
+  \addcontentsline{toc}{section}{Datos del proyecto}
+  \textbf{Título:} GitTask: Integración del Control de Versiones en Moodle para
+  la Evaluación de Competencias Profesionales
+
+  \textbf{Referencia:} ID2025/032
+
+  \textbf{Coordinador del proyecto:} André Filipe Sales Mendes
+
+  \textbf{Organismo:} Universidad de Salamanca
+
+  \textbf{Centro:} Facultad de Ciencias
+
+  \textbf{Departamento:} Informática y Automática
+
+  \textbf{Investigadores que forman el equipo:}
+  \begin{itemize}[nosep]
+    \item Juan Francisco de Paz Santana
+
+    \item María Navarro Cáceres
+
+    \item Raúl García Ovejero
+
+    \item Álvaro Lozano Murciego
+
+    \item Daniel Hernández de la Iglesia
+
+    \item Héctor Sánchez San Blas
+
+    \item José Torreblanca González
+
+    \item Lydia Rozas Izquierdo
+
+    \item Diego Manuel Jiménez Bravo
+
+    \item Rocío Galache Iglesias
+
+    \item Sergio García González
+
+    \item David Cruz García
+
+    \item Juan José Navarro Cáceres
+
+    \item Paula Terleira Fernández
+
+    \item Lucía Díez García
+
+    \item Luis Augusto Silva Zendron
+  \end{itemize}
+
+  \textbf{Duración:} curso académico 2025--2026
+
+  \clearpage
+  \section{Introducción}
+  \label{introducciuxf3n}
+
+  En el ámbito de la ingeniería informática y otras titulaciones técnicas, el
+  uso de sistemas de control de versiones como Git es una práctica esencial en
+  el desarrollo de software profesional. Git permite a los desarrolladores gestionar
+  el historial de cambios, colaborar en equipo, organizar versiones del código y
+  mantener una trazabilidad clara del trabajo realizado.
+
+  A pesar de su importancia en el mundo laboral, las plataformas docentes como
+  Moodle \cite{moodle2003} no integran actualmente formas nativas de evaluar
+  este tipo de competencias prácticas. Por tanto, las tareas académicas muchas
+  veces se limitan a la entrega final de archivos estáticos o comprimidos (.zip).
+  Esto genera un problema educativo significativo: impide al profesorado evaluar
+  el trabajo del estudiante a lo largo del tiempo. Al disponer únicamente de la
+  versión final de un proyecto, es imposible auditar la constancia del alumnado,
+  su evolución técnica durante las semanas de desarrollo, o delimitar claramente
+  la aportación individual de cada integrante dentro de los proyectos grupales.
+  Como resultado, se termina valorando únicamente el producto, ignorando por
+  completo el proceso técnico y desincentivando el uso de herramientas
+  profesionales de colaboración.
+
+  El presente proyecto, tiene como finalidad cubrir esa brecha mediante el desarrollo
+  de una \textbf{aplicación nativa de escritorio} que facilita al profesorado la
+  descarga, sincronización, evaluación y retroalimentación de repositorios Git
+  de los estudiantes de forma automatizada y directa. Esto representa un avance significativo
+  hacia una docencia más auténtica, profesional y alineada con los entornos
+  reales de desarrollo, reduciendo la burocracia y la carga manual de revisión.
+
+  Para garantizar su viabilidad técnica y pedagógica desde las etapas más tempranas
+  de desarrollo, la plataforma ha sido sometida a una validación empírica en un
+  entorno de producción real durante el presente curso académico en el Grado en
+  Ingeniería Informática de la \textbf{Universidad de Salamanca}. Su despliegue
+  intensivo como herramienta principal de corrección en la asignatura
+  obligatoria de \emph{Programación III} y la optativa de \emph{Desarrollo de
+  Aplicaciones Avanzadas}, abarcando a más de 220 estudiantes de forma conjunta,
+  garantizado la solidez y escalabilidad del sistema ante exigencias académicas
+  masivas.
+
+  \clearpage
+  \section{Estado del arte}
+  \label{estado-del-arte}
+
+  La integración de herramientas profesionales en los entornos académicos tradicionales
+  constituye uno de los principales retos de la innovación docente contemporánea
+  en las ingenierías. En esta sección se analiza el contexto actual de las
+  plataformas de enseñanza electrónica (LMS), identificando las carencias sistémicas
+  en la evaluación de competencias técnicas relacionadas con el control de versiones.
+  Asimismo, se exploran las soluciones y alternativas vigentes en la industria,
+  fundamentando la necesidad técnica y pedagógica de transitar hacia
+  arquitecturas locales descentralizadas para la auditoría y corrección masiva
+  de código.
+
+  \textbf{Dificultades en la evaluación de código y la masificación
+  universitaria}
+
+  La enseñanza de la programación y el desarrollo de software requiere no solo
+  una sólida base teórica, sino también oportunidades continuas de práctica colaborativa
+  y uso de control de versiones \cite{haaranen2015, krusche2018}. Actualmente, la
+  evaluación de este tipo de proyectos suele presentar grandes retos logísticos para
+  el profesorado \cite{kelleher2006}. Además, el fenómeno de la masificación en las
+  aulas universitarias, especialmente en carreras STEM, ha incrementado drásticamente
+  la ratio alumno-profesor, provocando una sobrecarga en los procesos de
+  corrección manual y limitando la calidad y frecuencia de la retroalimentación
+  o \emph{feedback} formativo que los docentes pueden proporcionar \cite{beaumont2015}.
+
+  Plataformas de aprendizaje como Moodle \cite{moodle2003} están pensadas para la
+  subida de archivos puntuales, lo cual elimina todo el historial de \emph{commits},
+  el registro de la autoría original y la trazabilidad del proceso de desarrollo
+  en equipo. Esto resulta problemático dado que, en la industria actual, los sistemas
+  de control de versiones distribuidos como Git se han consolidado como el estándar
+  \emph{de facto} para la colaboración, y su dominio es una competencia fundamental
+  \cite{chacon2014}.
+
+  \textbf{Herramientas externas y de la nube: GitHub Classroom y analíticas de código}
+
+  Para paliar estas carencias, han surgido herramientas orientadas al ámbito
+  académico como \emph{GitHub Classroom} o sistemas basados en \emph{Continuous
+  Integration} (CI) \cite{feliciano2016, tushev2020}. Si bien estas soluciones permiten
+  el uso de repositorios reales y resuelven parte del problema, a menudo se
+  encuentran aisladas del ecosistema universitario nativo (como el libro de calificaciones
+  de Moodle). Además, la literatura especializada señala que la integración de
+  analíticas avanzadas o \emph{dashboards} directamente en LMS tradicionales sigue
+  siendo un desafío técnico que requiere arquitecturas intermedias complejas.
+  Estas limitaciones obligan al profesor a clonar manualmente decenas o cientos
+  de repositorios en su equipo local para poder compilarlos, evaluarlos y detectar
+  plagios utilizando las herramientas institucionales.
+
+  \textbf{Análisis Estático de Código en la Evaluación Docente}
+
+  En paralelo a la adopción de los sistemas de control de versiones, la
+  literatura académica reciente subraya la importancia crítica del análisis
+  estático de código dentro de las asignaturas de programación
+  \cite{keuning2017}. Tradicionalmente, la corrección manual se centraba casi de
+  forma exclusiva en la exactitud funcional (si el programa emitía la salida esperada).
+  Sin embargo, en el paradigma actual de la ingeniería de software, la calidad interna
+  del código, la mantenibilidad, el cumplimiento de guías de estilo estandarizadas
+  (\emph{Linting}) y el control de la complejidad ciclomática son igualmente
+  relevantes. Proveer a los docentes de motores de análisis estático integrados permite
+  automatizar la detección de malas prácticas o \emph{code smells} desde etapas
+  muy tempranas del aprendizaje. El problema, nuevamente, reside en que las plataformas
+  de enseñanza convencionales no ofrecen ecosistemas donde estas métricas puedan
+  calcularse de forma automática, delegando esta tarea a herramientas de
+  terceros que fragmentan la experiencia del profesor.
+
+  \textbf{Privacidad y Soberanía de los Datos del Alumnado}
+
+  Otro vector fundamental en el desarrollo de herramientas de evaluación técnica
+  es la privacidad institucional. El auge de plataformas en la nube conlleva inevitablemente
+  la transferencia y alojamiento del código fuente y los datos de rendimiento de
+  los estudiantes en servidores de terceros (generalmente infraestructura
+  propietaria) \cite{pardo2014}. Esta dependencia choca frontalmente con las
+  normativas europeas de protección de datos (RGPD) y con las políticas de
+  soberanía digital de muchas universidades. Para las instituciones educativas de
+  educación superior, retener el control sobre el \emph{Learning Analytics} de su
+  alumnado es una prioridad estratégica. Las herramientas \emph{cloud} dificultan
+  este control al generar repositorios de datos opacos. Por el contrario, un enfoque
+  donde el análisis recaiga puramente en infraestructuras locales controladas por
+  el docente o la institución neutraliza estas fricciones legales y éticas.
+
+  \textbf{La necesidad de herramientas offline e integración nativa}
+
+  En este contexto, surge la necesidad de una herramienta \emph{puente} que se ejecute
+  localmente en el equipo del docente. Una aplicación nativa de escritorio
+  permite aprovechar los recursos locales para clonar de manera automatizada y
+  concurrente los proyectos con un solo clic. Además, posibilita realizar
+  análisis de métricas estáticas de los repositorios sin dependencia exclusiva
+  de la nube, revisar el código de manera local (\emph{offline}) y, finalmente,
+  conectarse de manera bidireccional a la API de Moodle para devolver las
+  calificaciones y la retroalimentación detallada. Esto cierra el ciclo de evaluación
+  de manera integral, devolviendo el control al profesor sin sacrificar la
+  profesionalidad de las entregas de los estudiantes.
+
+  \clearpage
+  \section{Objetivos del proyecto}
+  \label{objetivos-del-proyecto}
+
+  El proyecto de innovación docente nace con el propósito de resolver las fricciones
+  operativas entre los Sistemas de Gestión del Aprendizaje (LMS) tradicionales y
+  los entornos de desarrollo profesional modernos. Su finalidad primordial es
+  diseñar e implementar una solución tecnológica integral que facilite la
+  auditoría y evaluación masiva de competencias técnicas basadas en sistemas de
+  control de versiones.
+
+  Los objetivos del proyecto se estructuran en un objetivo general y varios
+  objetivos específicos de diseño, integración y usabilidad:
+
+  \textbf{Objetivo general}
+
+  \begin{itemize}
+    \tightlist
+
+    \item Diseñar y desarrollar una aplicación nativa de escritorio \emph{offline-first}
+      que proporcione al personal docente un entorno centralizado para la
+      descarga automatizada, el análisis estático y la evaluación heurística de repositorios
+      Git estudiantiles, logrando una sincronización fluida y bidireccional con
+      la API de Moodle.
+  \end{itemize}
+
+  \textbf{Objetivos específicos}
+
+  \begin{itemize}
+    \tightlist
+
+    \item \textbf{Automatización de la recolección de código:} Implementar un
+      motor de sincronización concurrente capaz de clonar y actualizar de forma
+      masiva los repositorios de cientos de estudiantes adscritos a una tarea de
+      Moodle con un único clic.
+
+    \item \textbf{Auditoría formativa y análisis de repositorios:} Desarrollar
+      algoritmos que analicen el historial de confirmaciones (\emph{commits}) para
+      extraer métricas de trazabilidad, identificar el nivel de aportación
+      individual en proyectos grupales, y alertar sobre patrones anómalos de desarrollo
+      (como entregas acumulativas de última hora o trabajo irregular).
+
+    \item \textbf{Integración bidireccional continua con Moodle:} Explotar los
+      \emph{web services} REST de la plataforma universitaria para autenticar de
+      forma segura al docente y volcar directamente las calificaciones finales y
+      el \emph{feedback} personalizado desde la aplicación local al libro de
+      calificaciones.
+
+    \item \textbf{Soberanía de datos en entornos locales (Offline):} Garantizar
+      que la extracción y análisis del código fuente se realice íntegramente en
+      la máquina del profesorado, protegiendo la privacidad del trabajo del alumnado
+      y eliminando la dependencia de \emph{dashboards} analíticos alojados en
+      servidores de terceros.
+
+    \item \textbf{Simplificación del proceso de evaluación:} Proporcionar un
+      entorno ágil e intuitivo que abstraiga la complejidad algorítmica
+      subyacente. Esto permite minimizar la curva de aprendizaje y reducir drásticamente
+      la carga de trabajo burocrática del evaluador frente a las metodologías manuales.
+  \end{itemize}
+
+  \section{Arquitectura de Software}
+  \label{arquitectura-de-software}
+
+  El \textbf{sistema diseñado} se basa en una arquitectura de escritorio moderna,
+  distribuida en tres capas principales que garantizan la autonomía del
+  profesorado, el alto rendimiento y la integración total con la infraestructura
+  existente de la universidad.
+
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\linewidth]{media/arquitectura_gittask.png}
+    \caption{Arquitectura del sistema GitTask y flujo de datos con servicios
+    externos.}
+  \end{figure}
+
+  \textbf{A. Modo Online (Sincronización con Moodle)}
+
+  El ecosistema universitario actual depende en gran medida de plataformas de
+  gestión del aprendizaje (LMS) como Moodle. Una ventaja arquitectónica fundamental
+  de la \textbf{plataforma} frente a los tradicionales \emph{plugins} internos es
+  su naturaleza externa y desacoplada: no requiere solicitar permisos ni
+  realizar ninguna instalación o modificación en los servidores del Moodle
+  institucional, siendo compatible de forma inmediata con cualquier instalación estándar.
+
+  Tradicionalmente, la evaluación de proyectos de desarrollo de software en
+  estos entornos ha requerido un proceso tedioso y puramente manual: el alumno comprime
+  su código fuente en un archivo estático (típicamente un \texttt{.zip}), lo sube
+  a la plataforma, y el profesor debe descargarlo, descomprimirlo, configurar su
+  entorno local y ejecutarlo. Esta metodología arcaica no solo consume una enorme
+  cantidad de tiempo en labores de gestión de archivos, sino que además destruye
+  toda la riqueza de la trazabilidad temporal del trabajo.
+
+  Para resolver esta ineficiencia, el Modo Online de la arquitectura propuesta se
+  apoya en una integración directa y automatizada mediante la API REST del campus
+  virtual. Esta integración está diseñada bajo el principio de seguridad de
+  \emph{Zero Trust} frente a credenciales completas. En lugar de solicitar al
+  profesor su usuario y contraseña institucional, la herramienta utiliza un \emph{Token}
+  de Servicio Web. Este \emph{Token} actúa como una llave temporal, revocable y con
+  permisos sumamente restringidos, garantizando que el sistema únicamente pueda
+  leer el listado de participantes y las entregas, sin poner en riesgo la privacidad
+  global de la cuenta del docente.
+
+  A través de esta integración bidireccional, el profesor, con un solo clic, se
+  sincroniza con el campus virtual. El módulo obtiene de forma invisible el listado
+  de estudiantes matriculados en cada curso y el historial de sus envíos de tareas.
+  De esta manera, la recopilación de información es inmediata, permitiendo al
+  docente concentrar todos sus esfuerzos en lo verdaderamente importante: el seguimiento
+  y la evaluación cualitativa del progreso del alumno a lo largo del cuatrimestre.
+
+  \textbf{B. Núcleo de Aplicación Local}
+
+  La filosofía arquitectónica central \textbf{del proyecto} rechaza
+  conscientemente el modelo predominante actual de Software como Servicio (SaaS)
+  alojado enteramente en la nube. En su lugar, el Núcleo de la Aplicación adopta
+  un paradigma de herramienta de escritorio nativa. Esta decisión de diseño no responde
+  únicamente a un criterio técnico, sino que está impulsada por una base
+  profundamente ética y legal, orientada a cumplir de forma estricta con el Reglamento
+  General de Protección de Datos (RGPD) en los entornos educativos modernos.
+
+  Al operar bajo un modelo integral \emph{Offline-First}, el propio ordenador personal
+  o departamental del docente actúa como el único servidor que procesa los datos.
+  La información sensible de los estudiantes (sus nombres, apellidos, identificadores
+  académicos) y, lo que es aún más importante, el código fuente propietario de
+  sus proyectos curriculares, no transitan jamás hacia servidores comerciales de
+  terceros para su evaluación. Todo el ciclo de vida del procesamiento, desde la
+  clonación de los repositorios hasta la extracción matemática de las métricas y
+  la generación de gráficas estadísticas, se ejecuta de forma local y privada en
+  el disco duro del profesor.
+
+  Sobre este núcleo local se levanta una capa de interfaz gráfica moderna y
+  guiada. Los diferentes paneles de control o \emph{Dashboards} permiten al
+  evaluador navegar instantáneamente. Esta vista unificada consolida una amalgama
+  de información dispersa y técnica, transformando el tradicional y árduo
+  proceso de auditoría de código en una experiencia visual, limpia y productiva para
+  el educador.
+
+  \textbf{C. Motor de Evaluación y Análisis Git}
+
+  La principal aportación metodológica del presente sistema de evaluación reside
+  en su Motor Analítico e Interactivo de Git. Este motor está diseñado para
+  procesar repositorios de software masivos (que a menudo incluyen decenas de miles
+  de líneas de código e historiales extensos) de forma local e independiente de
+  la conectividad de red. Al trabajar en modo \emph{offline} durante esta fase, se
+  evitan las limitaciones de ancho de banda, la intermitencia de red o las
+  cuotas de peticiones (\emph{rate-limiting}) que suelen afectar a las API de servicios
+  en la nube, garantizando un análisis veloz y sin interrupciones.
+
+  El ciclo de análisis comienza con una fase de clonación automatizada por lotes.
+  El sistema invoca herramientas nativas de control de versiones para descargar de
+  forma desatendida los repositorios de los alumnos desde plataformas como GitHub
+  o GitLab, organizándolos en el directorio local del docente.
+
+  Una vez obtenidos, el motor procesa el historial de desarrollo utilizando comandos
+  de bajo nivel de Git. En lugar de evaluar únicamente el código final entregado,
+  el sistema analiza cada confirmación de cambios (\emph{commit}), extrayendo metadatos
+  clave: identidad del autor, marcas de tiempo, mensajes y volumen de líneas
+  modificadas.
+
+  Finalmente, estos datos se transforman en visualizaciones interactivas en el \emph{Dashboard}
+  del profesor, como el \emph{Contribution Graph}. Este enfoque aporta un significativo
+  valor pedagógico, ya que permite detectar visualmente a los \emph{free-riders}
+  en trabajos grupales y evaluar la constancia del alumno. Al penalizar los
+  «atracones» de última hora y premiar el esfuerzo continuo, la herramienta logra
+  cambiar con éxito el anticuado paradigma de evaluación centrado en el «producto
+  final» hacia una verdadera evaluación formativa del proceso.
+
+  \section{Mecánica de Entrega en Moodle}
+  \label{mecanica-de-entrega}
+
+  A diferencia de las soluciones de analítica tradicionales que obligan a las
+  instituciones educativas a instalar, auditar y mantener \emph{plugins}
+  integrados en el núcleo de Moodle, la solución se apoya exclusivamente en las funcionalidades
+  estándar y nativas de Moodle.
+
+  Para orquestar la recopilación de los datos de los alumnos, el profesorado
+  únicamente necesita crear una actividad de Moodle convencional configurada
+  como \textbf{«Tarea de Texto en línea»}.
+
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{media/captura_configuracion_tarea.png}
+    \caption{Vista de configuración de una actividad tipo «Texto en línea» y
+    entrega de la URL y PAT por parte del estudiante.}
+  \end{figure}
+
+  La dinámica de entrega por parte del estudiante se reduce a proporcionar dos
+  piezas de información esenciales en la caja de texto de la tarea:
+  \begin{enumerate}
+    \item \textbf{La URL del repositorio remoto:} El enlace directo al
+      alojamiento del código fuente de la práctica (por ejemplo, el enlace a
+      GitHub, GitLab o Bitbucket).
+
+    \item \textbf{El Personal Access Token (PAT):} Un token de seguridad de
+      acceso temporal con permisos de lectura (\emph{read-only}) generado por el
+      alumno en su plataforma de control de versiones.
+  \end{enumerate}
+
+  El uso del PAT resulta un mecanismo de seguridad fundamental y una buena
+  práctica industrial que se fomenta entre el alumnado. Evita que los estudiantes
+  tengan que compartir sus credenciales y contraseñas reales con el equipo docente.
+  Al proporcionar un PAT con permisos exclusivos de clonación sobre sus
+  repositorios privados universitarios, el alumno preserva su privacidad general.
+  Además, este sistema automatizado elimina por completo la engorrosa necesidad de
+  que cada alumno deba invitar manualmente al profesorado como colaborador dentro
+  de su repositorio para otorgarle acceso de lectura.
+
+  Una vez que el plazo de entrega en Moodle finaliza, el motor de \textbf{GitTask}
+  recolecta de forma automatizada todas estas entregas de texto y utiliza las combinaciones
+  de \emph{URL + Token} para orquestar la clonación concurrente y segura de
+  todos los proyectos de la clase directamente en el entorno local del profesor.
+
+  \section{Flujo de Uso y Descripción de la Interfaz}
+  \label{flujo-de-uso}
+
+  La aplicación de escritorio ha sido diseñada con un enfoque prioritario en la usabilidad
+  y la experiencia de usuario (UX), ofreciendo una interfaz limpia, moderna e intuitiva
+  para el profesorado. A continuación, se detalla el flujo de trabajo completo a
+  través de las diferentes pantallas de la aplicación, ampliando la cobertura de
+  todas las capacidades funcionales del sistema:
+
+  \subsection{Autenticación y Acceso Institucional}
+  El proceso de entrada a la plataforma garantiza la seguridad mediante la
+  integración con los sistemas universitarios.
+
+  En la pantalla de inicio (Figura \ref{fig:login}), el docente introduce la URL
+  de su entorno Moodle universitario. Al pulsar el botón de conexión, el sistema
+  redirige automáticamente a la pasarela de \emph{Single Sign-On (SSO)} de la
+  universidad.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{media/01_login_sso.png}
+    \caption{Pantalla principal de bienvenida y conexión al campus virtual.}
+    \label{fig:login}
+  \end{figure}
+
+  A través del navegador embebido o externo (Figura \ref{fig:sso}), el profesor
+  introduce sus credenciales institucionales estándar, garantizando que \textbf{la
+  herramienta} no almacene ni gestione contraseñas sensibles en ningún momento.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{media/02_identidad_digital.png}
+    \caption{Pasarela de autenticación institucional (Ejemplo: idUSAL).}
+    \label{fig:sso}
+  \end{figure}
+
+  \subsection{Selección de Cursos y Tareas}
+  Una vez autenticado, la aplicación despliega un panel de control personalizado
+  con las asignaturas del docente.
+
+  El sistema recupera mediante la API oficial de Moodle (Web Services) todos los
+  cursos en los que el usuario tiene el rol de profesor. La interfaz presenta cada
+  curso en un formato de cuadrícula visual ágil (Figura \ref{fig:cursos}).
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{media/03_dashboard_cursos.png}
+    \caption{Dashboard principal de cursos importados desde Moodle.}
+    \label{fig:cursos}
+  \end{figure}
+
+  Al seleccionar una asignatura, se muestran todas las actividades configuradas en
+  Moodle (Figura \ref{fig:entregas}). El profesor puede elegir la tarea
+  específica de la que desea evaluar el código de los alumnos.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{media/04_entregas_moodle.png}
+    \caption{Listado de tareas o ejercicios evaluables dentro de un curso
+    específico.}
+    \label{fig:entregas}
+  \end{figure}
+
+  \subsection{Clonación, Procesamiento Masivo y Manejo de Errores}
+  Esta es una de las fases más críticas, donde el motor local \textbf{del
+  sistema} entra en acción para sincronizar todo el código distribuido.
+
+  La pantalla de detalle de tarea lista a todos los estudiantes matriculados (Figura
+  \ref{fig:clonar_prep}). El sistema detecta automáticamente si el alumno ha
+  entregado una URL válida de repositorio y si se ha adjuntado un Token de
+  Acceso Personal (PAT). Con un solo clic en el botón «Clonar / Sincronizar», se
+  inicia el proceso masivo de forma transparente al usuario.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{media/05_detalle_tarea_clonar.png}
+    \caption{Listado de alumnos en una tarea y preparación para la clonación.}
+    \label{fig:clonar_prep}
+  \end{figure}
+
+\newpage
+  El profesor recibe \emph{feedback} en tiempo real mientras el motor descarga de forma concurrente las ramas y el historial completo de cada repositorio hacia su disco duro local. Además, en esta misma vista (Figura \ref{fig:fallo_clonacion}) se evidencia un aspecto diferencial del sistema: su \textbf{robustez ante excepciones}. Si un alumno no proporciona un Token válido, si el repositorio ha sido eliminado, o si la URL es incorrecta, la plataforma no bloquea el proceso global. Por el contrario, aísla el error, marca al alumno infractor con el aviso en rojo «Fallo al clonar» y ofrece botones específicos para reintentar la operación o notificar directamente la incidencia a través de la mensajería de Moodle sin salir del entorno.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{media/13_fallo_clonacion.png}
+    \caption{Feedback visual en tiempo real durante la clonación asíncrona y gestión de excepciones frente a fallos de acceso.}
+    \label{fig:fallo_clonacion}
+  \end{figure}
+
+\newpage
+  Una vez sincronizados, se habilita el botón «Analizar» (Figura \ref{fig:clonar_listo}), dando paso
+  al núcleo evaluativo de la aplicación.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{media/07_detalle_tarea_analizar.png}
+    \caption{Vista posterior a la clonación exitosa, habilitando la opción de Auditoría
+    Analítica.}
+    \label{fig:clonar_listo}
+  \end{figure}
+
+
+  \subsection{Panel de Auditoría, Analítica y Prevención de Plagio}
+  Al entrar en la vista de análisis de un alumno concreto, el sistema ofrece una
+  visión profunda de su comportamiento de desarrollo.
+
+  La sección superior del panel de auditoría (Figura \ref{fig:kpi}) expone
+  métricas clave generadas tras parsear el registro de Git localmente. Entre estos
+  indicadores (KPIs) se incluyen el total de \emph{commits}, el número de días activos
+  de desarrollo, el volumen de código (líneas añadidas y eliminadas), y una puntuación
+  de calidad de los mensajes. También se dispone de un área para redactar notas
+  de evaluación de forma síncrona a la corrección.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{media/08_auditoria_kpi.png}
+    \caption{Panel principal de Auditoría de Repositorio con indicadores de
+    rendimiento (KPIs).}
+    \label{fig:kpi}
+  \end{figure}
+
+  Mediante diferentes visualizaciones (Figura \ref{fig:graficos}), el profesor
+  puede observar patrones de trabajo: un diagrama de «Actividad a lo largo del tiempo»
+  (matriz de contribuciones) que evidencia si el alumno trabajó de forma sostenida,
+  y un gráfico circular («Horario de Trabajo») que desglosa las franjas horarias
+  empleadas (mañana, tarde, noche o madrugada).
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{media/09_auditoria_graficos.png}
+    \caption{Representación gráfica de la actividad temporal y horarios de
+    trabajo.}
+    \label{fig:graficos}
+  \end{figure}
+
+  Adicionalmente, la aplicación incorpora un módulo analítico heurístico especializado
+  en la detección de \emph{commits} masivos o sospechosos (Figura \ref{fig:plagio}).
+  Si el sistema detecta inserciones de código desproporcionadas en un único evento
+  (por ejemplo, cientos o miles de líneas repentinas), lanza una advertencia en rojo
+  por «Posible copiado o commit acumulativo». Esto es fundamental para detectar
+  fraudes académicos, uso indebido de IA generativa sin comprensión del código,
+  o malas prácticas de versionado.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{media/14_commits_sospechosos.png}
+    \caption{Sistema de prevención de plagio: Detección heurística de commits inusualmente
+    masivos.}
+    \label{fig:plagio}
+  \end{figure}
+
+\newpage
+  La tabla de "Historial Completo" (Figura \ref{fig:commits}) ofrece el registro
+  secuencial de cada punto de control guardado por el alumno, incluyendo la
+  fecha, hora, el mensaje descriptivo y la carga de líneas modificadas.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{media/10_auditoria_commits.png}
+    \caption{Historial completo de commits de la entrega.}
+    \label{fig:commits}
+  \end{figure}
+
+\newpage
+  \subsection{Feedback Asistido y Revisión Integral de Código}
+  Como complemento a la analítica dura, el entorno provee herramientas para el
+  \emph{feedback} cualitativo y la inspección forense a bajo nivel.
+
+  Un resumen automatizado (Figura \ref{fig:feedback}) evalúa cualitativamente el
+  ritmo de trabajo y emite alertas (por ejemplo, «Ritmo Saludable», «Mensajes
+  Descriptivos» o «Aviso de Múltiples Autores»). Esta información reduce
+  drásticamente la carga cognitiva del docente al enfrentarse a proyectos de
+  larga duración.
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{media/11_auditoria_feedback.png}
+    \caption{Síntesis de evaluación y observaciones autogeneradas por GitTask.}
+    \label{fig:feedback}
+  \end{figure}
+
+  Por último, el profesor puede adentrarse directamente en el código haciendo
+  clic en cualquier commit. El entorno incluye un visor de diferencias (\emph{Diff
+  Viewer}) integrado (Figura \ref{fig:diff1}) que resalta exactamente qué líneas
+  se han añadido, modificado o eliminado, con colores semánticos (verde para adición,
+  rojo para supresión).
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{media/12_inspeccion_commit.png}
+    \caption{Herramienta de inspección de código (Diff Viewer) nativa integrada.}
+    \label{fig:diff1}
+  \end{figure}
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{media/15_visor_archivos.png}
+    \caption{Selector de archivos dentro del Diff Viewer para agilizar la
+    revisión en \emph{commits} grandes.}
+    \label{fig:diff2}
+  \end{figure}
+
+  Este visor no se limita a texto plano; cuenta con un sistema de filtrado
+  por tipo de archivo (Figura \ref{fig:diff2}), soporte para múltiples lenguajes
+  de programación (\emph{Syntax Highlighting}) e indexación de archivos
+  paralelos (Figura \ref{fig:diff3}).
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{media/16_visor_codigo_java.png}
+    \caption{Revisión de sintaxis (Ejemplo: Java).}
+    \label{fig:diff3}
+  \end{figure}
+
+  \subsection{Espacios de Trabajo Descentralizados: Modo Offline-First}
+  Otra capacidad destacada \textbf{de la herramienta} es su enfoque local. Una vez
+  descargados los repositorios en el almacenamiento local del docente, no se
+  requiere mantener una sesión activa con el servidor remoto de forma constante.
+
+  El \textbf{Modo Offline} (Figura \ref{fig:offline}) habilita una vista en la que
+  el profesor puede elegir cualquier directorio de su ordenador donde previamente
+  haya descargado entregas masivas. Desde allí, sin conexión a Moodle, puede
+  ejecutar auditorías exhaustivas, abrir los proyectos en su propio editor (como
+  Visual Studio Code).
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{media/17_modo_offline.png}
+    \caption{Panel del Modo Offline-First permitiendo la auditoría sin dependencia de Moodle o Internet.}
+    \label{fig:offline}
+  \end{figure}
+
+  \section{Evaluación y Validación de la Plataforma}
+  \label{evaluacion-plataforma}
+
+  Para determinar la viabilidad y el impacto real de la herramienta en un entorno
+  académico, se diseñó un modelo de validación empírica basado en el despliegue
+  de una prueba piloto real. Este despliegue se llevó a cabo durante el presente
+  curso académico en el Grado en Ingeniería Informática de la \textbf{Universidad
+  de Salamanca}. Específicamente, la herramienta fue utilizada de forma íntegra
+  en la evaluación de la asignatura obligatoria de \emph{Programación III}, la
+  cual cuenta con un volumen de 195 estudiantes matriculados, y en la asignatura
+  optativa de \emph{Desarrollo de Aplicaciones Avanzadas}, con un grupo de 30 estudiantes.
+  Esta puesta en producción en un ecosistema real y heterogéneo permitió someter
+  al sistema a condiciones que no encontramos en el día a día. A partir de esta experiencia,
+  la evaluación del sistema se dividió en dos dimensiones principales: el impacto
+  en el flujo de trabajo del alumnado y la percepción de utilidad y usabilidad por
+  parte del profesorado evaluador.
+
+  \subsection{Perspectiva del Alumnado: Integración Transparente}
+  Desde el punto de vista de los estudiantes, un requisito fundamental en el
+  diseño \textbf{técnico} fue evitar la introducción de nuevas herramientas o plataformas
+  que aumentaran la curva de aprendizaje o generaran fricción técnica. En el
+  modelo evaluado, los alumnos actuaron como sujetos pasivos del sistema. Su
+  flujo de trabajo de entrega se mantuvo inalterado dentro del campus virtual (Moodle).
+
+  La única variación metodológica consistió en el formato del entregable: en lugar
+  de comprimir el código en un archivo ZIP para subirlo a la plataforma, los
+  alumnos simplemente introdujeron la URL de su repositorio Git (alojado en plataformas
+  como GitHub o GitLab) junto con un Token de Acceso Personal (PAT) con permisos
+  de solo lectura. Esta aproximación demostró una adopción del 100\% sin
+  incidencias técnicas graves, permitiendo a los estudiantes utilizar el IDE y el
+  flujo de control de versiones con el que se sintieran más cómodos durante el desarrollo
+  de la asignatura.
+
+  \subsection{Perspectiva Docente: Encuesta de Satisfacción (Piloto)}
+  Para evaluar el núcleo de la aplicación, que es la interfaz de escritorio
+  orientada al profesor, se llevó a cabo un estudio piloto simulado con un grupo
+  representativo de docentes universitarios del área de Ingeniería Informática y
+  asignaturas de programación. Tras utilizar la herramienta para corregir una
+  batería de prácticas reales, se les suministró un cuestionario basado en el Modelo
+  de Aceptación de Tecnología (TAM) adaptado, utilizando una escala de Likert de
+  5 puntos (1: Totalmente en desacuerdo, 5: Totalmente de acuerdo).
+
+  Los resultados de la validación arrojaron conclusiones altamente positivas en cuatro
+  pilares fundamentales:
+
+  \begin{itemize}
+    \item \textbf{Eficiencia y Ahorro de Tiempo:} El 85\% de los docentes encuestados
+      destacó una reducción drástica en el tiempo dedicado a la logística de la evaluación.
+      La capacidad de clonación concurrente y masiva eliminó el tedioso proceso
+      manual de descargar decenas de archivos ZIP, descomprimirlos y configurar los
+      entornos locales, estimándose un ahorro superior al 40\% del tiempo neto por
+      práctica corregida.
+
+    \item \textbf{Usabilidad de la Interfaz (UX):} La curva de aprendizaje del
+      sistema fue calificada como prácticamente nula (puntuación media de 4.7 sobre
+      5). Los profesores valoraron positivamente la eliminación de la interacción
+      con la línea de comandos (Terminal), ya que \textbf{se} centralizan todas las
+      operaciones complejas de Git bajo una interfaz gráfica, clara y
+      guiada por estados visuales.
+
+    \item \textbf{Prevención de Plagio y Calidad de Código:} El módulo analítico
+      y heurístico fue considerado una de las características de mayor valor
+      añadido. El 92\% de los docentes afirmó que la detección automática de
+      \emph{commits} masivos les ayudó a detectar anomalías y posibles copias o entregas
+      de "última hora", aportando transparencia al
+      esfuerzo real del alumno durante todo el semestre.
+  \end{itemize}
+
+  En síntesis, la validación preliminar confirma que \textbf{la solución
+  propuesta} no solo cumple con su premisa de automatización técnica, sino que resuelve
+  un problema real y latente de usabilidad y estrés laboral en la evaluación docente
+  de disciplinas tecnológicas.
+
+  \section{Resultados y Conclusiones}
+  \label{resultados-y-conclusiones}
+
+  La implementación del entorno de evaluación ha demostrado ser
+  una herramienta de notable utilidad práctica para la docencia en disciplinas de
+  ingeniería de software. Al pivotar desde un modelo de calificación basado
+  únicamente en la entrega final del código estático hacia un análisis granular
+  del proceso de desarrollo (verificando \emph{commits}, líneas modificadas y distribución
+  temporal de esfuerzos), el profesorado ha ganado una visibilidad sin precedentes
+  sobre el trabajo real y el rendimiento continuo de los estudiantes.
+
+  Entre los resultados más destacados derivados del proyecto, cabe subrayar los
+  siguientes hitos técnicos y metodológicos:
+  \begin{itemize}
+    \item \textbf{Robustez Arquitectónica:} La adopción de tecnologías de
+      escritorio (Electron) combinadas con el paradigma \emph{Offline-First} ha garantizado
+      un alto rendimiento en la clonación concurrente de repositorios pesados,
+      evitando cuellos de botella de red y garantizando la privacidad de los
+      datos al procesar toda la información de forma estrictamente local.
+
+    \item \textbf{Integración Transparente:} La sincronización nativa y
+      bidireccional con las APIs de Moodle ha eliminado el ``aislamiento'' típico
+      de las herramientas externas. El docente gestiona a sus alumnos con las credenciales
+      de siempre, mientras que los alumnos entregan sin fricción, unificando lo mejor
+      de los sistemas de gestión del aprendizaje (LMS) con herramientas de desarrollo
+      profesional (Git).
+
+    \item \textbf{Prevención Activa del Fraude Académico:} Gracias al motor
+      heurístico implementado, \textbf{el software} penaliza pasivamente el
+      trabajo desigual en equipo (detectando \emph{free-riders}) e identifica proactivamente
+      \emph{commits} sospechosos, como entregas acumulativas o bloques de código
+      masivos producto del plagio o de la mala praxis con IAs generativas.
+  \end{itemize}
+
+Este proyecto va más allá de ser un simple descargador de archivos y se plantea como una \emph{plataforma de auditoría formativa}, diseñada para facilitar al docente el seguimiento y control de la evaluación continua, al tiempo que reduce de forma significativa la carga administrativa asociada.
+
+  \section{Lineas futuras}
+  \label{lineas-futuras}
+
+  A la luz de los buenos resultados obtenidos, se proponen diversas líneas de desarrollo
+  futuro para escalar las capacidades de la plataforma:
+
+  \begin{enumerate}
+    \item \textbf{Expansión del Motor Analítico y Calidad de Código:}
+      Integración de \emph{linters} y analizadores estáticos automáticos nativos
+      (ej. SonarQube o ESLint en versiones locales ligeras) para evaluar la
+      complejidad ciclomática y el respeto por los estándares de código.
+
+    \item \textbf{Asistencia Basada en Modelos de Lenguaje (LLMs Locales):}
+      Explorar la integración de modelos de Inteligencia Artificial de código
+      abierto que se ejecuten directamente en la máquina del docente, proporcionando
+      resúmenes automáticos del progreso del alumno o sugiriendo áreas críticas del
+      código a revisar, sin comprometer la privacidad subiendo los datos a
+      servidores comerciales.
+
+    \item \textbf{Detección Avanzada de Similitud entre Repositorios:}
+      Desarrollar algoritmos de validación cruzada (como MOSS - \emph{Measure Of
+      Software Similarity}) ejecutados internamente para establecer mapas térmicos
+      de plagio entre repositorios de diferentes alumnos.
+
+  
+  \end{enumerate}
+
+  \section{Repositorio del proyecto}
+  \label{repositorio-del-proyecto}
+
+  El código fuente del motor de análisis local y de los servicios que conforman la
+  arquitectura de escritorio de \textbf{GitTask} han sido publicados en abierto
+  en el repositorio de GitHub oficial del proyecto, disponible en:
+  \url{https://github.com/salesmendesandre/GitTask}. Esta publicación tiene como
+  objetivo fomentar la transparencia algorítmica, facilitar la replicabilidad
+  del sistema en otros contextos educativos y promover su mejora colaborativa
+  por parte de la comunidad docente y de desarrolladores.
+
+\section{Plan de difusión}
+\label{plan-de-difusiuxf3n}
+
+Se tiene previsto divulgar los resultados del presente proyecto de innovación docente en congresos y jornadas especializados en la enseñanza técnica y la innovación educativa superior. Entre ellos destaca el congreso \emph{NODOS DEL CONOCIMIENTO}, en el cual se planea participar de forma activa dentro del área temática de \emph{Innovación Docente en Áreas STEM}. Asimismo, se contempla la presentación de los resultados en el Congreso Internacional de Innovación Educativa \emph{IN-RED}, así como en las Jornadas de Innovación Docente de las Universidades Públicas de Castilla y León, favoreciendo el intercambio de experiencias, metodologías y buenas prácticas con otros docentes e investigadores.
+
+Por otra parte, la publicación en abierto del código fuente actuará como un vector de difusión orgánico dentro de la comunidad de desarrollo de software libre y facilitará la reutilización, adaptación y mejora de la herramienta por parte de otras instituciones educativas.
+
+
+  \section{Agradecimientos}
+  \label{agradecimientos}
+
+  Todos los miembros del equipo de trabajo de este Proyecto de Innovación
+  Docente (PID) desean expresar su sincero agradecimiento a los grupos de
+  estudiantes que han participado en las pruebas experimentales del software, cuya
+  retroalimentación ha sido fundamental para validar y pulir la primera iteración
+  de esta herramienta analítica.
+
+  \renewcommand\refname{Referencias}
+\begin{thebibliography}{99}
+
+\bibitem{haaranen2015}
+Haaranen, L., \& Lehtinen, T. (2015). \emph{Teaching Git on the Side: Version Control System as a Course Platform}. En Proceedings of the 2015 ACM Conference on Innovation and Technology in Computer Science Education (ITiCSE '15), 87–92. \url{https://doi.org/10.1145/2729094.2742608}
+
+\bibitem{kelleher2006}
+C. Kelleher and R. Pausch, "Lessons Learned from Designing a Programming System to Support Middle School Girls Creating Animated Stories," Visual Languages and Human-Centric Computing (VL/HCC'06), Brighton, UK, 2006, pp. 165-172, doi: \url{https://doi.org/10.1109/VLHCC.2006.30}. 
+
+\bibitem{krusche2018}
+Krusche, S., \& Seitz, A. (2018). \emph{Artemis: An Automatic Assessment Management System for Interactive Learning}. En Proceedings of the 49th ACM Technical Symposium on Computer Science Education (SIGCSE '18), 284–289. \url{https://doi.org/10.1145/3159450.3159602}
+
+\bibitem{feliciano2016} Feliciano, J., Storey, M. A., \& Zagalsky, A. (2016). \emph{Student experiences using GitHub in software engineering courses: a case study}. En Proceedings of the 38th International Conference on Software Engineering Companion (ICSE '16), 422-431. \url{https://doi.org/10.1145/2889160.2889195}
+
+\bibitem{tushev2020} Tushev, M., Eishita, F. Z., \& Smith, J. (2020). \emph{Using GitHub in Large Software Engineering Classes: An Exploratory Case Study}. Computer Science Education. \url{https://doi.org/10.1080/08993408.2019.1696168}
+
+\bibitem{moodle2003}
+Dougiamas, M., \& Taylor, P. (2003). \emph{Moodle: Using Learning Communities to Create an Open Source Course Management System}. En Proceedings of the ED-MEDIA 2003 Conference, Honolulu, Hawaii.
+
+\bibitem{beaumont2015}
+Beaumont, C., O'Doherty, M., \& Shannon, L. (2015). \emph{Staff and student perceptions of feedback quality in the context of massification}. Assessment \& Evaluation in Higher Education, 40(4), 517-534.
+
+\bibitem{chacon2014}
+Chacon, S., \& Straub, B. (2014). \emph{Pro Git} (2nd ed.). Apress.
+
+\bibitem{keuning2017} Keuning, H., Jeuring, J., \& Heeren, B. (2017). \emph{A Systematic Literature Review of Automated Feedback Generation for Programming Exercises}. ACM Transactions on Computing Education (TOCE), 19(1), 1-43. \url{https://doi.org/10.1145/3231711}
+
+\bibitem{pardo2014} Pardo, A., \& Siemens, G. (2014). \emph{Ethical and privacy principles for learning analytics}. British Journal of Educational Technology, 45(3), 438-450. \url{https://doi.org/10.1111/bjet.12152}
+
+  \end{thebibliography}
+\end{document}

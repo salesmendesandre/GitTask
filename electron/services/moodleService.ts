@@ -1,0 +1,351 @@
+import { BrowserWindow } from 'electron'
+import axios from 'axios'
+
+export class MoodleService {
+    constructor() { }
+
+    async authenticate(domain: string): Promise<string> {
+        return new Promise((resolve, reject) => {
+            // Normalizar URL
+            let baseDomain = domain.trim();
+            if (!baseDomain.startsWith('http')) {
+                baseDomain = 'https://' + baseDomain;
+            }
+            baseDomain = baseDomain.replace(/\/$/, ""); // Quitar slash final
+
+            // URL oficial de Moodle para generar tokens en Apps móviles
+            const loginUrl = `${baseDomain}/admin/tool/mobile/launch.php?service=moodle_mobile_app&passport=12345&urlscheme=moodlemobile`;
+
+            const authWindow = new BrowserWindow({
+                width: 800,
+                height: 800,
+                show: false,
+                autoHideMenuBar: true,
+                parent: undefined, // Sin parent para que en macOS sea una ventana normal y se pueda cerrar (con la X)
+                modal: false, // Quitar el modal para que se trate como ventana independiente
+                alwaysOnTop: true, // Para que no se esconda detrás de la ventana principal
+                webPreferences: {
+                    nodeIntegration: false,
+                    contextIsolation: true,
+                    webSecurity: false,
+                },
+            });
+
+            authWindow.loadURL(loginUrl);
+            authWindow.once('ready-to-show', () => {
+                authWindow.show();
+            });
+
+            let tokenResolved = false;
+
+            const handleRedirect = async (details: { url: string }) => {
+                console.log("[Moodle Login Debug] Interceptada URL:", details.url);
+                try {
+                    const urlStr = details.url;
+
+                    if (urlStr.startsWith('moodlemobile://token=') || urlStr.includes('token=')) {
+                        console.log("[Moodle Login Debug] URL con protocolo moodlemobile o token detectado");
+
+                        const parts = urlStr.split('token=');
+                        if (parts.length > 1) {
+                            const tokenBase64 = parts[1].split('&')[0];
+                            tokenResolved = true;
+                            authWindow.close();
+
+                            try {
+                                const decodedTokenStr = Buffer.from(tokenBase64, 'base64').toString('ascii');
+                                console.log("[Moodle Login Debug] Token decodificado puro:", decodedTokenStr);
+
+                                const chunks = decodedTokenStr.split(':::');
+                                const possibleTokens = chunks.filter(chunk => /^[a-f0-9]{32}$/i.test(chunk));
+
+                                // Para evitar "Ficha no válida", probamos cuál token es el correcto pegando a la API
+                                let finalToken = possibleTokens.length > 0 ? possibleTokens[0] : decodedTokenStr;
+
+                                for (const pToken of possibleTokens) {
+                                    try {
+                                        // Normalizar url para la prueba
+                                        let bDomain = domain.trim();
+                                        if (!bDomain.startsWith('http')) bDomain = 'https://' + bDomain;
+                                        bDomain = bDomain.replace(/\/$/, "");
+
+                                        const testUrl = `${bDomain}/webservice/rest/server.php?wstoken=${pToken}&wsfunction=core_webservice_get_site_info&moodlewsrestformat=json`;
+                                        const siteRes = await axios.get(testUrl);
+                                        if (!siteRes.data.exception && siteRes.data.userid) {
+                                            console.log("[Moodle Login Debug] Token de Moodle confirmado válido:", pToken);
+                                            finalToken = pToken;
+                                            break; // Encontramos el que funciona
+                                        }
+                                    } catch (err) {
+                                        // Ignore and try next
+                                    }
+                                }
+
+                                resolve(finalToken);
+                            } catch (e) {
+                                resolve(tokenBase64); // Fallback base64 puro
+                            }
+                        } else {
+                            if (!tokenResolved) reject(new Error("No se encontró el token en la respuesta. URL: " + details.url));
+                            authWindow.close();
+                        }
+                    }
+                } catch (err) {
+                    console.error("[Moodle Login Debug] Error parseando URL de redirección", err);
+                }
+            };
+
+            // Eliminar restricciones de seguridad (CSP) del servidor que bloquean el POST del SSO (caso-insensible)
+            authWindow.webContents.session.webRequest.onHeadersReceived((details, callback) => {
+                const responseHeaders = Object.assign({}, details.responseHeaders);
+                Object.keys(responseHeaders).forEach(header => {
+                    const lowerHeader = header.toLowerCase();
+                    if (lowerHeader === 'content-security-policy' || lowerHeader === 'content-security-policy-report-only' || lowerHeader === 'x-webkit-csp') {
+                        delete responseHeaders[header];
+                    }
+                });
+                callback({ cancel: false, responseHeaders });
+            });
+
+            authWindow.webContents.on('will-navigate', (_event, url) => handleRedirect({ url }));
+            authWindow.webContents.on('will-redirect', (_event, url) => handleRedirect({ url }));
+
+            // En macOS/Chromium, intentar navegar a "moodlemobile://" sin app registrada da ERR_UNKNOWN_URL_SCHEME
+            // y a veces evita que will-navigate o will-redirect salten. Esta es la forma más fiable de interceptarlo.
+            authWindow.webContents.on('did-fail-load', (_event, _errorCode, _errorDescription, validatedURL) => {
+                if (validatedURL.startsWith('moodlemobile://')) {
+                    handleRedirect({ url: validatedURL });
+                }
+            });
+
+            authWindow.on('closed', () => {
+                if (!tokenResolved) {
+                    reject(new Error("La ventana de autenticación fue cerrada antes de completarse."));
+                }
+            });
+        });
+    }
+
+    async getCourses(domain: string, token: string) {
+        let baseDomain = domain.trim();
+        if (!baseDomain.startsWith('http')) {
+            baseDomain = 'https://' + baseDomain;
+        }
+        baseDomain = baseDomain.replace(/\/$/, "");
+
+        try {
+            console.log(`Getting site info to retrieve user id...`);
+            // 1. Obtener la Info del Sitio para sacar el userId
+            const siteInfoUrl = `${baseDomain}/webservice/rest/server.php?wstoken=${token}&wsfunction=core_webservice_get_site_info&moodlewsrestformat=json`;
+            const siteRes = await axios.get(siteInfoUrl);
+
+            if (siteRes.data.exception) {
+                throw new Error(siteRes.data.message || "Error al obtener info del sitio Moodle");
+            }
+
+            const userId = siteRes.data.userid;
+            if (!userId) {
+                throw new Error("No se pudo obtener el ID del usuario.");
+            }
+
+            console.log(`User ID found: ${userId}. Getting courses...`);
+            // 2. Obtener los cursos del usuario
+            const coursesUrl = `${baseDomain}/webservice/rest/server.php?wstoken=${token}&wsfunction=core_enrol_get_users_courses&userid=${userId}&moodlewsrestformat=json`;
+            const coursesRes = await axios.get(coursesUrl);
+
+            if (coursesRes.data.exception) {
+                throw new Error(coursesRes.data.message || "Error al obtener los cursos");
+            }
+
+            return coursesRes.data; // Devuelve un array de cursos
+        } catch (error: any) {
+            console.error("Error en getCourses:", error);
+            throw error;
+        }
+    }
+
+    async getAssignments(domain: string, token: string, courseId: number) {
+        let baseDomain = domain.trim();
+        if (!baseDomain.startsWith('http')) {
+            baseDomain = 'https://' + baseDomain;
+        }
+        baseDomain = baseDomain.replace(/\/$/, "");
+
+        try {
+            console.log(`Getting assignments for course: ${courseId}`);
+            const assignmentsUrl = `${baseDomain}/webservice/rest/server.php?wstoken=${token}&wsfunction=mod_assign_get_assignments&courseids[0]=${courseId}&moodlewsrestformat=json`;
+            const assignRes = await axios.get(assignmentsUrl);
+
+            if (assignRes.data.exception) {
+                throw new Error(assignRes.data.message || "Error al obtener las tareas");
+            }
+
+            // Moodle responde con { courses: [ { id: X, assignments: [...] } ] }
+            const coursesData = assignRes.data.courses || [];
+            if (coursesData.length > 0) {
+                return coursesData[0].assignments || [];
+            }
+            return [];
+
+        } catch (error: any) {
+            console.error("Error en getAssignments:", error);
+            throw error;
+        }
+    }
+
+    async getSubmissions(domain: string, token: string, assignmentId: number, courseId: number) {
+        let baseDomain = domain.trim();
+        if (!baseDomain.startsWith('http')) {
+            baseDomain = 'https://' + baseDomain;
+        }
+        baseDomain = baseDomain.replace(/\/$/, "");
+
+        try {
+            console.log(`Getting submissions for assignment: ${assignmentId} and users for course: ${courseId}`);
+
+            // 1. Obtener Enrolled Users para mapear ID -> Nombre
+            const usersUrl = `${baseDomain}/webservice/rest/server.php?wstoken=${token}&wsfunction=core_enrol_get_enrolled_users&courseid=${courseId}&moodlewsrestformat=json`;
+            const usersRes = await axios.get(usersUrl);
+            const userMap = new Map();
+            if (Array.isArray(usersRes.data)) {
+                usersRes.data.forEach((u: any) => {
+                    userMap.set(u.id, u.fullname);
+                });
+            }
+
+            // 2. Obtener Submissions
+            const subUrl = `${baseDomain}/webservice/rest/server.php?wstoken=${token}&wsfunction=mod_assign_get_submissions&assignmentids[0]=${assignmentId}&moodlewsrestformat=json`;
+            const subRes = await axios.get(subUrl);
+
+            if (subRes.data.exception) {
+                throw new Error(subRes.data.message || "Error al obtener entregas");
+            }
+
+            const assignmentsData = subRes.data.assignments || [];
+            if (assignmentsData.length === 0) return [];
+
+            const submissions = assignmentsData[0].submissions || [];
+
+            // 3. Procesar texto online buscando URLs de Git
+            const parsedResults = submissions.map((sub: any) => {
+                let repoUrl = null;
+                let textContent = "";
+
+                const onlinetextPlugin = sub.plugins?.find((p: any) => p.type === 'onlinetext');
+                if (onlinetextPlugin && onlinetextPlugin.editorfields && onlinetextPlugin.editorfields.length > 0) {
+                    textContent = onlinetextPlugin.editorfields[0].text;
+                }
+
+                // Expresión regular para buscar URLs web de reporitorios
+                const urlRegex = /(https?:\/\/(www\.)?(github\.com|gitlab\.com|bitbucket\.org)\/[^\s<"']+)/i;
+                const match = textContent.match(urlRegex);
+                if (match) {
+                    repoUrl = match[0].replace(/<\/?[^>]+(>|$)/g, ""); // strip html si quedó algo pegado
+                }
+
+                // Extracción de Token de Git (ej: TOKEN: xxxx, github_pat_xxxx, glpat-xxxx)
+                let repoToken = null;
+                const textWithoutHtml = textContent.replace(/<\/?[^>]+(>|$)/g, " "); // Limpiar HTML para buscar el token sin tags de por medio
+                const directTokenMatch = textWithoutHtml.match(/(github_pat_[A-Za-z0-9_]+|glpat-[A-Za-z0-9_-]+)/);
+                if (directTokenMatch) {
+                    repoToken = directTokenMatch[0];
+                } else {
+                    const tokenRegex = /token[\s:=]+([A-Za-z0-9_-]+)/i;
+                    const tokenMatch = textWithoutHtml.match(tokenRegex);
+                    if (tokenMatch) {
+                        repoToken = tokenMatch[1];
+                    }
+                }
+
+                return {
+                    id: sub.id,
+                    userid: sub.userid,
+                    fullname: userMap.get(sub.userid) || `Usuario Desconocido (${sub.userid})`,
+                    status: sub.status,
+                    repoUrl: repoUrl,
+                    repoToken: repoToken,
+                    rawTextLength: textContent.length
+                };
+            });
+
+            return parsedResults;
+
+        } catch (error: any) {
+            console.error("Error en getSubmissions:", error);
+            throw error;
+        }
+    }
+
+    async saveFeedback(domain: string, token: string, assignmentId: number, userId: number, feedbackText: string): Promise<any> {
+        let baseDomain = domain;
+        if (!baseDomain.startsWith("http")) {
+            baseDomain = "https://" + baseDomain;
+        }
+        baseDomain = baseDomain.replace(/\/$/, "");
+
+        try {
+            const url = `${baseDomain}/webservice/rest/server.php`;
+            
+            // For webservices we use POST and send data as form-urlencoded.
+            const params = new URLSearchParams();
+            params.append('wstoken', token);
+            params.append('wsfunction', 'mod_assign_save_grade');
+            params.append('moodlewsrestformat', 'json');
+            
+            params.append('assignmentid', assignmentId.toString());
+            params.append('userid', userId.toString());
+            params.append('attemptnumber', '-1');
+            params.append('addattempt', '0');
+            params.append('workflowstate', 'graded');
+            params.append('plugindata[assignfeedbackcomments_editor][text]', feedbackText);
+            params.append('plugindata[assignfeedbackcomments_editor][format]', '1');
+
+            const res = await axios.post(url, params);
+
+            if (res.data && res.data.exception) {
+                throw new Error(res.data.message || "Error al guardar el feedback en Moodle");
+            }
+
+            return res.data;
+        } catch (error: any) {
+            console.error("Error en saveFeedback:", error);
+            throw error;
+        }
+    }
+
+    async saveUserExtension(domain: string, token: string, assignmentId: number, userId: number, extraDays: number): Promise<any> {
+        let baseDomain = domain;
+        if (!baseDomain.startsWith("http")) {
+            baseDomain = "https://" + baseDomain;
+        }
+        baseDomain = baseDomain.replace(/\/$/, "");
+
+        try {
+            const url = `${baseDomain}/webservice/rest/server.php`;
+            const params = new URLSearchParams();
+            
+            // + extraDays en segundos
+            const extensionDateTimestamp = Math.floor(Date.now() / 1000) + (extraDays * 24 * 60 * 60);
+
+            params.append('wstoken', token);
+            params.append('wsfunction', 'mod_assign_save_user_extensions');
+            params.append('moodlewsrestformat', 'json');
+            params.append('assignmentid', assignmentId.toString());
+            params.append('userids[0]', userId.toString());
+            params.append('dates[0]', extensionDateTimestamp.toString());
+
+            const res = await axios.post(url, params);
+
+            if (res.data && res.data.exception) {
+                throw new Error(res.data.message || "Error al otorgar extensión en Moodle");
+            }
+
+            return res.data;
+        } catch (error: any) {
+            console.error("Error en saveUserExtension:", error);
+            throw error;
+        }
+    }
+}
+
+export const moodleService = new MoodleService()

@@ -1,0 +1,43 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+dist-electron
+release
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Archivos temporales y de caché de LaTeX (Memoria de Resultados)
+MemoriaDeResultados/*.aux
+MemoriaDeResultados/*.toc
+MemoriaDeResultados/*.lof
+MemoriaDeResultados/*.lot
+MemoriaDeResultados/*.log
+MemoriaDeResultados/*.out
+MemoriaDeResultados/*.fls
+MemoriaDeResultados/*.fdb_latexmk
+MemoriaDeResultados/*.synctex.gz
+MemoriaDeResultados/*.xdv
+MemoriaDeResultados/*.bbl
+MemoriaDeResultados/*.blg
+
+# Pero asegurarnos de que sí se suban los PDFs compilados finales
+!MemoriaDeResultados/*.pdf
