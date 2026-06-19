@@ -12,6 +12,8 @@
 
 **GitTask** es una aplicación de escritorio diseñada para transformar la enseñanza de la ingeniería de software y programación. Integra la potencia y seguridad de **Moodle** con las analíticas del mundo real de los repositorios de **Git**. Su propósito es ayudar al profesorado a gestionar, clonar masivamente y evaluar decenas o cientos de prácticas de alumnos sin depender de ecosistemas cerrados y salvaguardando la privacidad y soberanía de los datos de la institución (Offline-First).
 
+📖 **[Consulta la Memoria de Resultados completa del proyecto (PDF)](MemoriaDeResultados/GitTASK_MemoriaResultados.pdf)**
+
 ## ✨ Funcionalidades Principales
 
 *   🎓 **Integración Inconsútil con Moodle**: Navega por tus cursos y tareas directamente desde la aplicación iniciando sesión con tu cuenta de profesor. No requiere que el alumno use plataformas ajenas, solo debe pegar la URL de su repositorio en la entrega habitual.
@@ -33,6 +35,10 @@ Inspecciona qué alumnos han entregado correctamente sus URLs de repositorio e i
 ### Auditoría y Analítica de Git
 Supervisa el desarrollo temporal y la contribución de código de los alumnos con gráficos avanzados de esfuerzo.
 ![Gráficos de Auditoría](MemoriaDeResultados/media/09_auditoria_graficos.png)
+
+### Visor de Código Integrado
+Explora la estructura de archivos y revisa el código fuente de las entregas de forma inmersiva sin abandonar la aplicación gracias al Monaco Editor.
+![Visor de Código Java](MemoriaDeResultados/media/16_visor_codigo_java.png)
 
 ### Modo de Auditoría Offline Local
 Accede a tus espacios de trabajo y proyectos cacheados en cualquier momento y exporta informes analíticos desde el *Local Workspace Dashboard*.
