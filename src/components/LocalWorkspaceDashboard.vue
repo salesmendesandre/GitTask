@@ -14,6 +14,19 @@ const emit = defineEmits<{
 const isExporting = ref(false)
 const isSyncingAll = ref(false)
 const syncStatuses = ref<Record<string, 'idle' | 'syncing' | 'success' | 'error'>>({})
+const syncMessages = ref<Record<string, string>>({})
+const emptyRepos = ref<Record<string, boolean>>({})   // repos sin ningún commit detectados al sincronizar
+const rewrittenNow = ref<Record<string, string>>({})  // repos con historial reescrito detectado en esta sesión -> detalle
+
+// Texto del aviso de historial reescrito: el detectado ahora o el último registrado en los metadatos del repo
+const rewriteInfo = (repo: any): string => {
+    if (rewrittenNow.value[repo.targetPath]) return rewrittenNow.value[repo.targetPath]
+    const past = repo.metadata?.historyRewrites
+    if (!Array.isArray(past) || past.length === 0) return ''
+    const last = past[past.length - 1]
+    const when = new Date(last.detectedAt).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })
+    return `Historial reescrito detectado el ${when}: ${last.lostCommits} commits anteriores desaparecieron del remoto. Snapshot: ${last.snapshot}`
+}
 const searchQuery = ref('')
 
 const filteredRepos = computed(() => {
@@ -59,21 +72,43 @@ const handleOpenVSCode = async (targetPath: string) => {
     }
 }
 
-const handleSync = async (targetPath: string) => {
+const studentOf = (targetPath: string) => props.repos.find(r => r.targetPath === targetPath)?.studentName || targetPath
+
+// Sincroniza un repo y deja su estado en la fila. Con silent no muestra alerta (la muestra el resumen del lote).
+const handleSync = async (targetPath: string, silent = false) => {
     syncStatuses.value[targetPath] = 'syncing'
     const result = await window.ipcRenderer.invoke('git-sync', targetPath)
     syncStatuses.value[targetPath] = result.success ? 'success' : 'error'
-    if (!result.success) {
-        alert(result.message || 'Error al sincronizar repositorio')
+    emptyRepos.value[targetPath] = !!result.empty
+    syncMessages.value[targetPath] = result.success ? '' : (result.message || 'Error al sincronizar repositorio')
+    if (result.rewritten) rewrittenNow.value[targetPath] = result.message
+    if (!silent && (!result.success || result.rewritten)) {
+        alert(`${studentOf(targetPath)}\n\n${result.rewritten ? result.message : syncMessages.value[targetPath]}`)
     }
+    return result
 }
 
 const handleSyncAll = async () => {
     isSyncingAll.value = true
-    const promises = props.repos.map(repo => handleSync(repo.targetPath))
-    await Promise.all(promises)
+    const promises = props.repos.map(repo => handleSync(repo.targetPath, true))
+    const results = await Promise.all(promises)
     isSyncingAll.value = false
-    alert('Sincronización masiva finalizada.')
+    const rewritten = props.repos.filter((_, i) => results[i]?.rewritten)
+
+    const failed = props.repos.filter(r => syncStatuses.value[r.targetPath] === 'error')
+    const empty = failed.filter(r => emptyRepos.value[r.targetPath])
+    const others = failed.filter(r => !emptyRepos.value[r.targetPath])
+    let summary = `Sincronización masiva finalizada: ${props.repos.length - failed.length} de ${props.repos.length} actualizados.`
+    if (rewritten.length) {
+        summary += `\n\nHISTORIAL DE GIT REESCRITO (${rewritten.length}):\n` + rewritten.map(r => `- ${r.studentName}: ${rewrittenNow.value[r.targetPath]}`).join('\n')
+    }
+    if (empty.length) {
+        summary += `\n\nRepositorios vacíos, sin ningún commit (${empty.length}):\n` + empty.map(r => `- ${r.studentName}`).join('\n')
+    }
+    if (others.length) {
+        summary += `\n\nCon error (${others.length}):\n` + others.map(r => `- ${r.studentName}: ${syncMessages.value[r.targetPath]}`).join('\n')
+    }
+    alert(summary)
 }
 </script>
 
@@ -153,6 +188,15 @@ const handleSyncAll = async () => {
               <td class="p-4">
                 <div class="font-medium text-slate-800 dark:text-slate-200 flex items-center gap-2">
                   <i class="pi pi-user text-slate-400"></i>{{ repo.studentName }}
+                  <span v-if="rewriteInfo(repo)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-400" :title="rewriteInfo(repo)">
+                    <i class="pi pi-history text-[10px]"></i> Historial reescrito
+                  </span>
+                  <span v-if="emptyRepos[repo.targetPath]" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400" :title="syncMessages[repo.targetPath]">
+                    <i class="pi pi-inbox text-[10px]"></i> Repositorio vacío
+                  </span>
+                  <span v-else-if="syncStatuses[repo.targetPath] === 'error'" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-400" :title="syncMessages[repo.targetPath]">
+                    <i class="pi pi-exclamation-circle text-[10px]"></i> Error al sincronizar
+                  </span>
                 </div>
               </td>
               <td class="p-4 text-xs text-slate-500 font-mono break-all max-w-xs truncate" :title="repo.targetPath">

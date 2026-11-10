@@ -246,9 +246,11 @@ export class MoodleService {
                 // Extracción de Token de Git (ej: TOKEN: xxxx, github_pat_xxxx, glpat-xxxx)
                 let repoToken = null;
                 const textWithoutHtml = textContent.replace(/<\/?[^>]+(>|$)/g, " "); // Limpiar HTML para buscar el token sin tags de por medio
-                const directTokenMatch = textWithoutHtml.match(/(github_pat_[A-Za-z0-9_]+|glpat-[A-Za-z0-9_-]+)/);
+                // El prefijo se busca sin distinguir mayúsculas: los editores suelen autocapitalizarlo ("Github_pat_...").
+                const directTokenMatch = textWithoutHtml.match(/(github_pat_[A-Za-z0-9_]+|glpat-[A-Za-z0-9_-]+)/i);
                 if (directTokenMatch) {
-                    repoToken = directTokenMatch[0];
+                    // GitHub y GitLab solo aceptan el prefijo en minúsculas; el resto del token sí distingue mayúsculas.
+                    repoToken = directTokenMatch[0].replace(/^(github_pat_|glpat-)/i, (prefix: string) => prefix.toLowerCase());
                 } else {
                     const tokenRegex = /token[\s:=]+([A-Za-z0-9_-]+)/i;
                     const tokenMatch = textWithoutHtml.match(tokenRegex);
@@ -276,7 +278,90 @@ export class MoodleService {
         }
     }
 
-    async saveFeedback(domain: string, token: string, assignmentId: number, userId: number, feedbackText: string): Promise<any> {
+    /**
+     * Devuelve cómo se califica una tarea: escala (con sus ítems), puntos o sin calificación.
+     * Para una escala, el valor a enviar en save_grade es el índice 1-based del ítem.
+     */
+    async getAssignmentGrading(domain: string, token: string, courseId: number, assignmentId: number): Promise<{ type: 'scale' | 'points' | 'none', max: number, scaleItems: string[], duedate: number }> {
+        const assignments = await this.getAssignments(domain, token, courseId);
+        const asg = assignments.find((a: any) => a.id === assignmentId);
+        if (!asg) throw new Error(`No se encontró la tarea ${assignmentId} en el curso ${courseId}`);
+
+        const grade = Number(asg.grade) || 0;
+        const duedate = Number(asg.duedate) || 0; // timestamp en segundos; 0 = sin fecha límite
+        if (grade === 0) return { type: 'none', max: 0, scaleItems: [], duedate };
+        if (grade > 0) return { type: 'points', max: grade, scaleItems: [], duedate };
+
+        // grade < 0 => escala (-scaleid). core_course_get_course_module devuelve los ítems en "scale".
+        let baseDomain = domain.trim();
+        if (!baseDomain.startsWith('http')) baseDomain = 'https://' + baseDomain;
+        baseDomain = baseDomain.replace(/\/$/, "");
+        const cmUrl = `${baseDomain}/webservice/rest/server.php?wstoken=${token}&wsfunction=core_course_get_course_module&cmid=${asg.cmid}&moodlewsrestformat=json`;
+        const cmRes = await axios.get(cmUrl);
+        if (cmRes.data?.exception) {
+            throw new Error(this.formatWsError(cmRes.data, "Error al obtener la escala de calificación"));
+        }
+        const scaleItems: string[] = String(cmRes.data?.cm?.scale || '').split(',').map((x: string) => x.trim()).filter(Boolean);
+        return { type: 'scale', max: scaleItems.length, scaleItems, duedate };
+    }
+
+    /**
+     * Participantes de una tarea (alumnos que pueden entregar), hayan entregado o no.
+     * Incluye a quienes nunca han abierto la tarea, que no aparecen en mod_assign_get_submissions.
+     */
+    async getParticipants(domain: string, token: string, assignmentId: number): Promise<{ id: number, fullname: string, submitted: boolean, grantedextension: boolean }[]> {
+        let baseDomain = domain.trim();
+        if (!baseDomain.startsWith('http')) baseDomain = 'https://' + baseDomain;
+        baseDomain = baseDomain.replace(/\/$/, "");
+
+        const url = `${baseDomain}/webservice/rest/server.php?wstoken=${token}&wsfunction=mod_assign_list_participants&assignid=${assignmentId}&groupid=0&filter=&onlyids=0&includeenrolments=0&moodlewsrestformat=json`;
+        const res = await axios.get(url);
+        if (res.data?.exception) {
+            throw new Error(this.formatWsError(res.data, "Error al obtener los participantes de la tarea"));
+        }
+        const list = Array.isArray(res.data) ? res.data : [];
+        return list.map((u: any) => ({
+            id: u.id,
+            fullname: u.fullname,
+            submitted: !!u.submitted,
+            grantedextension: !!u.grantedextension
+        }));
+    }
+
+    /**
+     * Calificaciones actuales de una tarea: userid -> nota del último intento (-1 = sin calificar).
+     */
+    async getGrades(domain: string, token: string, assignmentId: number): Promise<{ [userid: number]: number }> {
+        let baseDomain = domain.trim();
+        if (!baseDomain.startsWith('http')) baseDomain = 'https://' + baseDomain;
+        baseDomain = baseDomain.replace(/\/$/, "");
+
+        const url = `${baseDomain}/webservice/rest/server.php?wstoken=${token}&wsfunction=mod_assign_get_grades&assignmentids[0]=${assignmentId}&moodlewsrestformat=json`;
+        const res = await axios.get(url);
+        if (res.data?.exception) {
+            throw new Error(this.formatWsError(res.data, "Error al obtener las calificaciones"));
+        }
+
+        const grades = res.data?.assignments?.[0]?.grades || [];
+        const latest: { [userid: number]: { attempt: number, grade: number } } = {};
+        for (const g of grades) {
+            const attempt = Number(g.attemptnumber) || 0;
+            if (!latest[g.userid] || attempt >= latest[g.userid].attempt) {
+                latest[g.userid] = { attempt, grade: Number(g.grade) };
+            }
+        }
+        const result: { [userid: number]: number } = {};
+        for (const uid of Object.keys(latest)) result[Number(uid)] = latest[Number(uid)].grade;
+        return result;
+    }
+
+    /** Mensaje legible a partir de una excepción devuelta por el web service de Moodle (incluye debuginfo si está disponible). */
+    private formatWsError(data: any, fallback: string): string {
+        const msg = data?.message || fallback;
+        return data?.debuginfo ? `${msg} (${data.debuginfo})` : msg;
+    }
+
+    async saveFeedback(domain: string, token: string, assignmentId: number, userId: number, feedbackText: string, grade: number = -1): Promise<any> {
         let baseDomain = domain;
         if (!baseDomain.startsWith("http")) {
             baseDomain = "https://" + baseDomain;
@@ -294,16 +379,26 @@ export class MoodleService {
             
             params.append('assignmentid', assignmentId.toString());
             params.append('userid', userId.toString());
+            // mod_assign_save_grade exige grade y applytoall. -1 = sin calificación; en escalas es el índice 1-based del ítem.
+            params.append('grade', String(Number.isFinite(grade) ? grade : -1));
             params.append('attemptnumber', '-1');
             params.append('addattempt', '0');
             params.append('workflowstate', 'graded');
-            params.append('plugindata[assignfeedbackcomments_editor][text]', feedbackText);
-            params.append('plugindata[assignfeedbackcomments_editor][format]', '1');
+            params.append('applytoall', '0');
+            // El comentario se guarda en formato HTML (1); conservamos los saltos de línea del texto.
+            const feedbackHtml = feedbackText
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/\r?\n/g, '<br>');
+            // Sin texto no se envía plugindata, para no borrar un comentario anterior.
+            if (feedbackText.trim()) {
+                params.append('plugindata[assignfeedbackcomments_editor][text]', feedbackHtml);
+                params.append('plugindata[assignfeedbackcomments_editor][format]', '1');
+            }
 
             const res = await axios.post(url, params);
 
             if (res.data && res.data.exception) {
-                throw new Error(res.data.message || "Error al guardar el feedback en Moodle");
+                throw new Error(this.formatWsError(res.data, "Error al guardar el feedback en Moodle"));
             }
 
             return res.data;
@@ -337,7 +432,7 @@ export class MoodleService {
             const res = await axios.post(url, params);
 
             if (res.data && res.data.exception) {
-                throw new Error(res.data.message || "Error al otorgar extensión en Moodle");
+                throw new Error(this.formatWsError(res.data, "Error al otorgar extensión en Moodle"));
             }
 
             return res.data;

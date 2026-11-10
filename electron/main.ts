@@ -147,10 +147,37 @@ app.whenReady().then(() => {
     }
   })
 
-  ipcMain.handle('moodle-save-feedback', async (_event, domain: string, token: string, assignmentId: number, userId: number, feedbackText: string) => {
+  ipcMain.handle('moodle-get-assignment-grading', async (_event, domain: string, token: string, courseId: number, assignmentId: number) => {
     try {
-      const data = await moodleService.saveFeedback(domain, token, assignmentId, userId, feedbackText);
+      const grading = await moodleService.getAssignmentGrading(domain, token, courseId, assignmentId);
+      return { success: true, grading };
+    } catch (e: any) {
+      return { success: false, message: e.message };
+    }
+  });
+
+  ipcMain.handle('moodle-save-feedback', async (_event, domain: string, token: string, assignmentId: number, userId: number, feedbackText: string, grade: number = -1) => {
+    try {
+      const data = await moodleService.saveFeedback(domain, token, assignmentId, userId, feedbackText, grade);
       return { success: true, data };
+    } catch (e: any) {
+      return { success: false, message: e.message };
+    }
+  });
+
+  ipcMain.handle('moodle-get-participants', async (_event, domain: string, token: string, assignmentId: number) => {
+    try {
+      const participants = await moodleService.getParticipants(domain, token, assignmentId);
+      return { success: true, participants };
+    } catch (e: any) {
+      return { success: false, message: e.message };
+    }
+  });
+
+  ipcMain.handle('moodle-get-grades', async (_event, domain: string, token: string, assignmentId: number) => {
+    try {
+      const grades = await moodleService.getGrades(domain, token, assignmentId);
+      return { success: true, grades };
     } catch (e: any) {
       return { success: false, message: e.message };
     }
