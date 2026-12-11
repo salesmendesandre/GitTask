@@ -13,7 +13,14 @@ const emit = defineEmits<{
     (e: 'load-local'): void;
 }>()
 
-const moodleUrl = ref('https://studium25.usal.es')
+// Studium estrena instancia cada curso académico: studium25 para 2025-26, studium26 para 2026-27...
+// El curso empieza en septiembre, así que de enero a agosto sigue en vigor el del año anterior.
+const defaultMoodleUrl = (today = new Date()) => {
+    const startYear = today.getMonth() >= 8 ? today.getFullYear() : today.getFullYear() - 1
+    return `https://studium${String(startYear % 100).padStart(2, '0')}.usal.es`
+}
+
+const moodleUrl = ref(defaultMoodleUrl())
 const errorMsg = ref('')
 
 const onConnect = () => {
