@@ -106,6 +106,7 @@ const cloneOne = async (sub: any, basePath: string) => {
         userid: sub.userid,
         fullname: sub.fullname,
         submissionId: sub.id,
+        repoUrl: sub.repoUrl,
         hasToken: !!sub.repoToken
     }
     
@@ -118,6 +119,20 @@ const cloneOne = async (sub: any, basePath: string) => {
         rewritten: !!result.rewritten
     }
 }
+
+// Otras URLs de repositorio que aparecen en la misma entrega, además de la que se está usando.
+// Lo habitual es un enlace cuyo destino no coincide con el texto que ha escrito el alumno.
+const alternativeUrls = (sub: any): { url: string, fromLink: boolean }[] =>
+    (sub.repoUrls || []).filter((u: any) => u.url !== sub.repoUrl)
+
+const useAlternativeUrl = (sub: any, url: string) => {
+    sub.repoUrl = url
+    // El resultado de clonado anterior correspondía a la otra URL; se conserva lo ya notificado o calificado
+    const prev = cloneStatuses.value[sub.id]
+    if (prev) cloneStatuses.value[sub.id] = { status: 'idle', notified: prev.notified, graded: prev.graded }
+}
+
+const openExternal = (url: string) => window.ipcRenderer.invoke('open-external', url)
 
 // Avisa de los repos cuyo historial se ha reescrito desde la última actualización
 const alertRewritten = (subs: any[]) => {
@@ -648,7 +663,13 @@ const sendBulkGrades = async () => {
                                     <div v-if="sub.repoUrl" class="flex flex-col gap-1 items-start">
                                         <div class="flex items-center gap-2 text-sm text-purple-600 dark:text-purple-400 break-all">
                                             <i class="pi pi-link text-xs"></i>
-                                            <a :href="sub.repoUrl" target="_blank" class="hover:underline" title="Abrir en el navegador">{{ sub.repoUrl }}</a>
+                                            <a :href="sub.repoUrl" @click.prevent="openExternal(sub.repoUrl)" class="hover:underline" title="Abrir en el navegador">{{ sub.repoUrl }}</a>
+                                        </div>
+                                        <div v-for="alt in alternativeUrls(sub)" :key="alt.url" class="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-2 py-1 rounded-lg break-all" :title="alt.fromLink ? 'El texto que ha escrito el alumno y el destino del enlace no coinciden' : 'El alumno ha escrito más de una URL de repositorio'">
+                                            <i class="pi pi-exclamation-triangle text-[10px]"></i>
+                                            {{ alt.fromLink ? 'El enlace de la entrega apunta a otra dirección:' : 'La entrega incluye otra dirección:' }}
+                                            <a :href="alt.url" @click.prevent="openExternal(alt.url)" class="underline">{{ alt.url }}</a>
+                                            <button @click="useAlternativeUrl(sub, alt.url)" :disabled="cloneStatuses[sub.id]?.status === 'cloning'" class="ml-1 font-semibold underline hover:no-underline disabled:opacity-50">Usar esta</button>
                                         </div>
                                         <div v-if="sub.repoToken" class="text-xs text-amber-600 dark:text-amber-500 flex items-center gap-1 bg-amber-50 dark:bg-amber-900/30 px-2 py-0.5 rounded-full mt-1">
                                             <i class="pi pi-key text-[10px]"></i> Token detectado

@@ -193,6 +193,46 @@ export class MoodleService {
         }
     }
 
+    private decodeHtmlEntities(text: string): string {
+        return text
+            .replace(/&nbsp;/gi, ' ')
+            .replace(/&lt;/gi, '<')
+            .replace(/&gt;/gi, '>')
+            .replace(/&quot;/gi, '"')
+            .replace(/&#x([0-9a-f]+);/gi, (_m, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+            .replace(/&#(\d+);/g, (_m, dec: string) => String.fromCodePoint(Number(dec)))
+            .replace(/&amp;/gi, '&');
+    }
+
+    /**
+     * Devuelve las URLs de repositorio de una entrega, sin repetir y por orden de preferencia.
+     * fromLink indica que la URL solo aparece como destino de un enlace, no en el texto visible.
+     * Primero las que el alumno ha escrito (el texto que se ve en Moodle) y después las de los enlaces (href).
+     * En un enlace el texto y el destino pueden no coincidir: el editor de Moodle conserva el destino antiguo
+     * cuando se pega un enlace y luego se corrige solo el texto.
+     */
+    private extractRepoUrls(html: string): { url: string, fromLink: boolean }[] {
+        const repoUrlRegex = /https?:\/\/(?:www\.)?(?:github\.com|gitlab\.com|bitbucket\.org)\/[^\s<>"']+/gi;
+        const clean = (url: string) => url.replace(/[.,;:!?)\]}]+$/, '');
+        const findAll = (text: string) => (text.match(repoUrlRegex) || []).map(clean);
+
+        const visibleText = this.decodeHtmlEntities(html.replace(/<\/?[^>]+(>|$)/g, ' '));
+        const hrefs = [...html.matchAll(/href\s*=\s*(["'])(.*?)\1/gi)].map(m => this.decodeHtmlEntities(m[2]));
+
+        const candidates = [
+            ...findAll(visibleText).map(url => ({ url, fromLink: false })),
+            ...hrefs.flatMap(findAll).map(url => ({ url, fromLink: true }))
+        ];
+        const seen = new Set<string>();
+        return candidates.filter(({ url }) => {
+            // Misma dirección aunque cambien las mayúsculas, la barra final o el sufijo .git
+            const key = url.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '').replace(/\.git$/, '');
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+    }
+
     async getSubmissions(domain: string, token: string, assignmentId: number, courseId: number) {
         let baseDomain = domain.trim();
         if (!baseDomain.startsWith('http')) {
@@ -236,12 +276,9 @@ export class MoodleService {
                     textContent = onlinetextPlugin.editorfields[0].text;
                 }
 
-                // Expresión regular para buscar URLs web de reporitorios
-                const urlRegex = /(https?:\/\/(www\.)?(github\.com|gitlab\.com|bitbucket\.org)\/[^\s<"']+)/i;
-                const match = textContent.match(urlRegex);
-                if (match) {
-                    repoUrl = match[0].replace(/<\/?[^>]+(>|$)/g, ""); // strip html si quedó algo pegado
-                }
+                // URLs de repositorio de la entrega: primero las que el alumno ha escrito, después las de los enlaces
+                const repoUrls = this.extractRepoUrls(textContent);
+                repoUrl = repoUrls[0]?.url || null;
 
                 // Extracción de Token de Git (ej: TOKEN: xxxx, github_pat_xxxx, glpat-xxxx)
                 let repoToken = null;
@@ -265,6 +302,8 @@ export class MoodleService {
                     fullname: userMap.get(sub.userid) || `Usuario Desconocido (${sub.userid})`,
                     status: sub.status,
                     repoUrl: repoUrl,
+                    // Todas las URLs de repositorio de la entrega; puede haber más de una si un enlace no coincide con su texto
+                    repoUrls: repoUrls,
                     repoToken: repoToken,
                     rawTextLength: textContent.length
                 };
